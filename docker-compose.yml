@@ -18,6 +18,7 @@ services:
       IDMESH_NODE_ID: idm:s1.demo
       IDMESH_NODE_NAME: Corp authority
       IDMESH_LISTEN: 0.0.0.0:8080
+      IDMESH_WS_LISTEN: 0.0.0.0:8081
       IDMESH_DATA_DIR: /data
       IDMESH_ADMIN_TOKEN: demo-admin-corp
       IDMESH_DEMO: "true"
@@ -25,6 +26,7 @@ services:
       - corp-data:/data
     ports:
       - "8082:8080"
+      - "8092:8081"
     healthcheck:
       test: ["CMD", "idmeshctl", "health", "--url", "http://127.0.0.1:8080"]
       interval: 30s
@@ -39,6 +41,7 @@ services:
       IDMESH_NODE_ID: idm:s2.demo
       IDMESH_NODE_NAME: Partner authority
       IDMESH_LISTEN: 0.0.0.0:8080
+      IDMESH_WS_LISTEN: 0.0.0.0:8081
       IDMESH_DATA_DIR: /data
       IDMESH_ADMIN_TOKEN: demo-admin-partner
       IDMESH_DEMO: "true"
@@ -46,6 +49,7 @@ services:
       - partner-data:/data
     ports:
       - "8083:8080"
+      - "8093:8081"
     healthcheck:
       test: ["CMD", "idmeshctl", "health", "--url", "http://127.0.0.1:8080"]
       interval: 30s
@@ -60,6 +64,7 @@ services:
       IDMESH_NODE_ID: idm:s3.demo
       IDMESH_NODE_NAME: Lab authority (offline scenario)
       IDMESH_LISTEN: 0.0.0.0:8080
+      IDMESH_WS_LISTEN: 0.0.0.0:8081
       IDMESH_DATA_DIR: /data
       IDMESH_ADMIN_TOKEN: demo-admin-lab
       IDMESH_DEMO: "true"
@@ -67,6 +72,7 @@ services:
       - lab-data:/data
     ports:
       - "8084:8080"
+      - "8094:8081"
     healthcheck:
       test: ["CMD", "idmeshctl", "health", "--url", "http://127.0.0.1:8080"]
       interval: 30s
