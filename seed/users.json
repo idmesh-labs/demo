@@ -1,0 +1,48 @@
+{
+  "note": "Fake demo data only. Passwords and OTP secrets are not secrets.",
+  "users": [
+    {
+      "home": "idm:s1.demo",
+      "username": "admin",
+      "display_name": "Demo Admin",
+      "email": "admin@corp.demo",
+      "methods": ["password", "totp"],
+      "password": "demo-only-not-a-secret",
+      "roles": ["admin"]
+    },
+    {
+      "home": "idm:s1.demo",
+      "username": "alice",
+      "display_name": "Alice Corp",
+      "email": "alice@corp.demo",
+      "phone": "+10000000001",
+      "methods": ["password", "email_otp"],
+      "password": "demo-only-not-a-secret",
+      "links": ["alice@s2.demo"]
+    },
+    {
+      "home": "idm:s1.demo",
+      "username": "bob",
+      "display_name": "Bob Corp",
+      "email": "bob@corp.demo",
+      "methods": ["passkey"],
+      "mfa_required": true
+    },
+    {
+      "home": "idm:s2.demo",
+      "username": "alice",
+      "display_name": "Alice Partner",
+      "email": "alice@partner.demo",
+      "methods": ["magic_link"]
+    },
+    {
+      "home": "idm:s3.demo",
+      "username": "carol",
+      "display_name": "Carol Lab",
+      "email": "carol@lab.demo",
+      "methods": ["password"],
+      "password": "demo-only-not-a-secret",
+      "offline": true
+    }
+  ]
+}
