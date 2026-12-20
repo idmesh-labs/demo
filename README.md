@@ -54,27 +54,34 @@ deliberately fake (`demo-only-not-a-secret` when the JSON has none).
 MFA and magic links are not seedable yet: those authorities features land with
 the notifier and MFA-enrollment APIs.
 
-## What works today
+## What works
 
 - Three independent authorities with their own user stores and signing keys.
 - Seeding users and clients through the admin API.
 - Console administration against an authority.
-- Password login and the authorization code + PKCE flow.
-- Peer registration and peer-token issuance (federation pull).
+- Password and magic-link login, consent, authorization code + PKCE, token
+  refresh and revocation.
+- Peer registration, peer-token issuance, federation pull and push over
+  WebSocket and HTTP, and account links.
+- Notifier plugins (console, SMTP, SMS gateway, webhook) and an HTTP auth
+  plugin.
+
+Docker image builds require registry access (blocked in some environments).
+Once the stack is up, the flows below work.
 
 ## Scenarios
 
 1. **SSO flow.** Start at the authorize URL above, sign in with
-   `alice@idm:s1.demo`, exchange the code for a token.
+   `alice@idm:s1.demo`, approve consent, exchange the code for a token.
 2. **Admin.** Manage users, clients and peers in the console.
-3. **Peer sync.** Add `idm:s2.demo` as a peer and issue a peer token; pull
-   `/federation/v1/events` from the other authority.
+3. **Peer sync.** Add `idm:s2.demo` as a peer, issue a peer token on each side,
+   and let the sync worker pull and push events.
 4. **Revocation.** Revoke a refresh token in one authority and confirm it is
    rejected.
 5. **Independent homes.** The same username exists in three authorities with
-   different FQIDs; linking requires the account-link API (planned).
-6. **Offline.** Stop `auth-lab`; it keeps its data, while cross-authority
-   acceptance degrades by policy (planned with staleness handling).
+   different FQIDs; link them through the account-link federation API.
+6. **Offline.** Stop `auth-lab`; it keeps serving its own users from its
+   database (cross-authority staleness policy is still being completed).
 
 ## Notes
 
