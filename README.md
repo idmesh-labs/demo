@@ -3,18 +3,14 @@
 A small, real multi-authority mesh with fake users, used for development and
 end-to-end tests.
 
-**Status: Phase 1 skeleton.** Compose starts three authorities, the console,
-Mailpit and an SMS sink. The authority HTTP API does not exist yet, so no login
-can complete until Phase 4.
-
 ## Topology
 
 ```
-auth-corp     idm:s1.demo    http://localhost:8082
-auth-partner  idm:s2.demo    http://localhost:8083
-auth-lab      idm:s3.demo    http://localhost:8084
-console                      http://localhost:8081
-mailpit                      http://localhost:8025  (SMTP on 1025)
+auth-corp     idm:s1.demo    http://localhost:8082   admin token demo-admin-corp
+auth-partner  idm:s2.demo    http://localhost:8083   admin token demo-admin-partner
+auth-lab      idm:s3.demo    http://localhost:8084   admin token demo-admin-lab
+console                      http://localhost:8081   (points at auth-corp)
+mailpit                      http://localhost:8025   (SMTP on 1025)
 sms-sink                     http://localhost:8090
 ```
 
@@ -25,35 +21,65 @@ mirroring an internal IP-only network.
 
 ```sh
 docker compose up --build
-docker compose down -v      # reset all data
+# in another shell, after the authorities are healthy:
+powershell -ExecutionPolicy Bypass -File seed/seed.ps1
+```
+
+Then open the console at http://localhost:8081 and the login page of an
+authority, for example:
+
+```
+http://localhost:8082/oauth/authorize?client_id=demo-shop&redirect_uri=http%3A%2F%2Flocalhost%3A9000%2Fcallback&response_type=code&state=x&code_challenge=abc&code_challenge_method=S256
+```
+
+Reset everything:
+
+```sh
+docker compose down -v
 ```
 
 ## Fake users
 
-See [seed/users.json](seed/users.json). Passwords and OTP secrets there are
-deliberately fake.
+See [seed/users.json](seed/users.json). Every password and OTP secret there is
+deliberately fake (`demo-only-not-a-secret` when the JSON has none).
 
 | User | Home | Methods |
 | --- | --- | --- |
-| `admin@corp.demo` | auth-corp | password + TOTP |
-| `alice@corp.demo` | auth-corp | password + email OTP, linked to `alice@s2.demo` |
-| `bob@corp.demo` | auth-corp | passkey, MFA required |
-| `alice@partner.demo` | auth-partner | magic link |
-| `carol@lab.demo` | auth-lab | password, offline scenario |
+| `admin@idm:s1.demo` | auth-corp | password + TOTP |
+| `alice@idm:s1.demo` | auth-corp | password + email OTP |
+| `bob@idm:s1.demo` | auth-corp | passkey (planned) |
+| `alice@idm:s2.demo` | auth-partner | magic link (planned) |
+| `carol@idm:s3.demo` | auth-lab | password, offline scenario |
+
+MFA and magic links are not seedable yet: those authorities features land with
+the notifier and MFA-enrollment APIs.
+
+## What works today
+
+- Three independent authorities with their own user stores and signing keys.
+- Seeding users and clients through the admin API.
+- Console administration against an authority.
+- Password login and the authorization code + PKCE flow.
+- Peer registration and peer-token issuance (federation pull).
 
 ## Scenarios
 
-1. SSO between systems through a home authority.
-2. Account link between two authorities (both signatures).
-3. Revocation pushed to peers.
-4. Offline authority: local login keeps working, remote acceptance degrades by
-   `max_staleness`.
-5. Pull recovery after a dropped WebSocket push.
-6. IP-only addressing (planned profile).
-7. Relay between NATed nodes (later phase).
+1. **SSO flow.** Start at the authorize URL above, sign in with
+   `alice@idm:s1.demo`, exchange the code for a token.
+2. **Admin.** Manage users, clients and peers in the console.
+3. **Peer sync.** Add `idm:s2.demo` as a peer and issue a peer token; pull
+   `/federation/v1/events` from the other authority.
+4. **Revocation.** Revoke a refresh token in one authority and confirm it is
+   rejected.
+5. **Independent homes.** The same username exists in three authorities with
+   different FQIDs; linking requires the account-link API (planned).
+6. **Offline.** Stop `auth-lab`; it keeps its data, while cross-authority
+   acceptance degrades by policy (planned with staleness handling).
 
 ## Notes
 
-- Demo mode (`IDMESH_DEMO=true`) prints one-time codes to the logs and must
-  never be used in production.
-- Fake keys and certificates are generated at startup and are not secrets.
+- Demo mode (`IDMESH_DEMO=true`) enables seeded behaviour and must never be
+  used in production.
+- Fake keys and certificates are generated per volume at startup and are not
+  secrets.
+- Docker images build V from a pinned release, so the first build is slow.

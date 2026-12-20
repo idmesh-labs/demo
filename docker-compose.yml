@@ -1,10 +1,11 @@
-# Demo mesh: three authorities, the console, mail and SMS sinks.
+# Demo mesh: three independent authorities, the console, mail and SMS sinks.
 #
 # All services are addressed by name and port on one Docker network, which
 # mirrors an internal IP-only network.
 #
-# Status: Phase 1 skeleton. The authority HTTP API does not exist yet, so the
-# mesh starts but cannot complete a login until Phase 4.
+#   docker compose up --build
+#   powershell -ExecutionPolicy Bypass -File seed/seed.ps1   # fake users
+#   docker compose down -v                                  # reset
 
 name: idmesh-demo
 
@@ -12,53 +13,74 @@ services:
   auth-corp:
     build:
       context: ../idmesh-authority
+    image: idmesh/demo-authority:dev
     environment:
       IDMESH_NODE_ID: idm:s1.demo
-      IDMESH_MODE: authority
+      IDMESH_NODE_NAME: Corp authority
       IDMESH_LISTEN: 0.0.0.0:8080
-      IDMESH_STORAGE_DRIVER: sqlite
-      IDMESH_STORAGE_DSN: file:/data/idmesh.db
+      IDMESH_DATA_DIR: /data
+      IDMESH_ADMIN_TOKEN: demo-admin-corp
       IDMESH_DEMO: "true"
     volumes:
       - corp-data:/data
     ports:
       - "8082:8080"
+    healthcheck:
+      test: ["CMD", "idmeshctl", "health", "--url", "http://127.0.0.1:8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
 
   auth-partner:
     build:
       context: ../idmesh-authority
+    image: idmesh/demo-authority:dev
     environment:
       IDMESH_NODE_ID: idm:s2.demo
-      IDMESH_MODE: authority
+      IDMESH_NODE_NAME: Partner authority
       IDMESH_LISTEN: 0.0.0.0:8080
-      IDMESH_STORAGE_DRIVER: sqlite
-      IDMESH_STORAGE_DSN: file:/data/idmesh.db
+      IDMESH_DATA_DIR: /data
+      IDMESH_ADMIN_TOKEN: demo-admin-partner
       IDMESH_DEMO: "true"
     volumes:
       - partner-data:/data
     ports:
       - "8083:8080"
+    healthcheck:
+      test: ["CMD", "idmeshctl", "health", "--url", "http://127.0.0.1:8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
 
   auth-lab:
     build:
       context: ../idmesh-authority
+    image: idmesh/demo-authority:dev
     environment:
       IDMESH_NODE_ID: idm:s3.demo
-      IDMESH_MODE: authority
+      IDMESH_NODE_NAME: Lab authority (offline scenario)
       IDMESH_LISTEN: 0.0.0.0:8080
-      IDMESH_STORAGE_DRIVER: sqlite
-      IDMESH_STORAGE_DSN: file:/data/idmesh.db
+      IDMESH_DATA_DIR: /data
+      IDMESH_ADMIN_TOKEN: demo-admin-lab
       IDMESH_DEMO: "true"
     volumes:
       - lab-data:/data
     ports:
       - "8084:8080"
+    healthcheck:
+      test: ["CMD", "idmeshctl", "health", "--url", "http://127.0.0.1:8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
 
   console:
     build:
       context: ../idmesh-console
+    image: idmesh/demo-console:dev
     environment:
       IDMESH_AUTHORITY_ADMIN_URL: http://auth-corp:8080
+      IDMESH_ADMIN_TOKEN: demo-admin-corp
+      IDMESH_LISTEN: 0.0.0.0:8081
     ports:
       - "8081:8081"
     depends_on:
