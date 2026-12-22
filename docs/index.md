@@ -3,14 +3,15 @@
 A small, real multi-authority mesh with fake users for development and
 end-to-end tests.
 
-## Start here
-
-- [README](../README.md) - topology, run, scenarios
-- [`docker-compose.yml`](../docker-compose.yml) - three authorities, console,
-  Mailpit, SMS sink
-- [`seed/users.json`](../seed/users.json) - fake users
-- [`seed/seed.ps1`](../seed/seed.ps1) - creates users and clients through the
-  admin API
+- [API and ports](api.md) - what the demo exposes and how it is seeded
+- [Repository README](https://github.com/idmesh-labs/demo/blob/main/README.md) -
+  topology, run, scenarios
+- [`docker-compose.yml`](https://github.com/idmesh-labs/demo/blob/main/docker-compose.yml) -
+  three authorities, console, Mailpit, SMS sink
+- [`seed/users.json`](https://github.com/idmesh-labs/demo/blob/main/seed/users.json) -
+  fake users
+- [`seed/seed.ps1`](https://github.com/idmesh-labs/demo/blob/main/seed/seed.ps1) -
+  creates users and clients through the admin API
 
 ## Run
 
@@ -31,6 +32,6 @@ in the offline environment.
 
 ## Family
 
-Components: [authority](https://github.com/idmesh-labs/authority) ·
-[console](https://github.com/idmesh-labs/console) ·
-Docs: [idmesh](https://github.com/idmesh-labs/idmesh).
+Components: [authority](https://idmesh-labs.github.io/authority/) ·
+[console](https://idmesh-labs.github.io/console/) ·
+Docs: [idmesh](https://idmesh-labs.github.io/idmesh/).
